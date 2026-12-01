@@ -155,3 +155,18 @@ Library > **Formula bank** and the new Library > **Terminology** show 13 subject
 * The room shows the live count, a line per subject ("142 reviewees currently solving Hydraulics"), an avatar wall and one shared **50/10 timer**: every hour on the hour, 50 minutes of focus, then a 10-minute break, the same clock for everyone. There is no chat.
 * Joining is the student's choice. "Detect it for me" uses the subject or quiz they are in; they can also pick a subject. They can hide their nickname (avatar only). Presence expires about two minutes after they close the page.
 * **Setup:** run `supabase-v6.sql` once in the Supabase SQL editor. Until then the shared timer works and the counters say they are not switched on yet. Only approved students can see the room.
+
+
+## What changed in v13
+
+* **Run `supabase-v7.sql` once** in the Supabase SQL editor. It adds the full-reset function, the Assessment ranking function and the badges column.
+* **New files to upload:** `manifest.json` and `sw.js` (they make the site installable as an app). `manifest.json` expects `app-icon-192.png`, `app-icon-512.png` and `apple-touch-icon.png`. If your icon files have other names, edit the `icons` list in `manifest.json`.
+* **Weekly evaluation exams:** Mock exams > Weekly evaluation. In the content editor, open **Weekly exams**, pick a subject, set the unlock date (it defaults to one week after the last set), paste or upload a CSV in the Question bank format, press **Add weekly exam**, then **Publish**. Each exam is timed, can be taken once, and counts toward the Assessment ranking.
+* **Assessment ranking:** Compete > Assessment ranking. Ranks the average of each student's best score per assessment (at least 3 assessments). XP is not used. If your `get_leaderboard` hides some students, copy its condition into the `where` of `get_assessment_leaderboard`.
+* **Full reviewee reset:** Admin > student > More options > **Reset EVERYTHING for this reviewee**. It clears attempts, answers, notebooks, histories, XP, badges and streak on the server and on every device.
+* **Board Guide** replaces Exam guide, Review flow and Licensure. Old links still open the right tab.
+* **Free mini-diagnostic:** 12 questions, once, free for everyone, with the Weakness report and Trap notebook.
+* **Assessments** show one item at a time with Previous, Next and a jump grid, larger figures, and save the current item. Closing the app and returning lands on the same item.
+* **Calendar:** Planner > Calendar has a month grid, an Upcoming list, tasks, and an **Add to my calendar** recommended review schedule.
+* **PDF watermark:** 25 small marks on every page, in an even staggered grid (logo, email and brand line, sharp and faint). On phones the PDF opens in a preview with Save as PDF and Open as page.
+* **Tutorial:** the tour now has an 18-lesson Hands-on guide with numbered steps. Replay it from the ? button.
