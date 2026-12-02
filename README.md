@@ -72,7 +72,7 @@ Library > Search. Students type a topic (short names like rcd, proba, strema, ge
 In the editor's **Question bank** tab, every question is placed in one or more of: **Problem set**, **Quiz**, **Mock exam**.
 * Problem sets use Problem set questions (with instant feedback after each answer).
 * Quizzes, drills and diagnostics use Quiz and Problem set questions.
-* Mock exams (and the Simulator) use Mock questions only.
+* Mock exams use Mock questions only.
 In a CSV use the `use` column: `set`, `quiz`, `mock`, separated by `|`. Leave it blank for all three.
 The same tab adds single questions and situations (a statement with several linked questions). Extra optional columns: `explanation_tl` (Filipino solution, students can switch language), `difficulty` (only you see it), `source`, `year`.
 
@@ -170,3 +170,13 @@ Library > **Formula bank** and the new Library > **Terminology** show 13 subject
 * **Calendar:** Planner > Calendar has a month grid, an Upcoming list, tasks, and an **Add to my calendar** recommended review schedule.
 * **PDF watermark:** 25 small marks on every page, in an even staggered grid (logo, email and brand line, sharp and faint). On phones the PDF opens in a preview with Save as PDF and Open as page.
 * **Tutorial:** the tour now has an 18-lesson Hands-on guide with numbered steps. Replay it from the ? button.
+
+
+## What changed in v13
+* **Phones and tablets:** the PDF maker is off. Tools > PDF materials > Problem sets shows one download per subject. Upload your PDFs to `files/pdf/` named `PSAD-Problem-Set.pdf`, `MSTHC-Problem-Set.pdf`, `HGE-Problem-Set.pdf` (or set `pdfPacks: [{id,name,file}]` in `config.js`). The 3D background, canvas animation and blur effects are also off on these devices.
+* **Library:** the built-in formulas and terminologies were removed. Upload your clean lists as flashcards (Formula / Terminology) in the content editor. Delete any old Formula or Terminology cards still in `content.json`. Math in `$...$` now renders in the Formula bank and Terminology.
+* **Renamed:** CE Reference is now Past Board Problems. The Exam Simulator is removed.
+* **Start here** now begins with Diagnostics. Mini diagnostic: 30 items per subject. Diagnostic 1 and 2: 50 items per subject, spread evenly over subtopics (these counts ignore `questionCounts.diag` in `config.js`). MSTHC Diagnostic 1 includes Physics for engineers and Engineering economics.
+* Trap notebook: Retry all removed. Timed battles: Solo practice removed.
+* Error notebook: Clear now stays cleared across devices. Re-run `supabase-v7.sql` so admin resets also clear this.
+* New login card, and a Disclaimer and Copyright section in the footer and the FAQ.
