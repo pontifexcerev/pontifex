@@ -180,3 +180,17 @@ Library > **Formula bank** and the new Library > **Terminology** show 13 subject
 * Trap notebook: Retry all removed. Timed battles: Solo practice removed.
 * Error notebook: Clear now stays cleared across devices. Re-run `supabase-v7.sql` so admin resets also clear this.
 * New login card, and a Disclaimer and Copyright section in the footer and the FAQ.
+
+## v14
+* **Mini diagnostic** is shown to free accounts only. Subscribers do not see it.
+* **Passers and Graduates wall:** new Graduates tab and "Post my graduation" tab (photo upload, resized on the phone before sending, checked by the admin before it appears). Run `supabase-v14-graduates.sql` once. Approve photos in Admin > Moderation.
+* **Phones and tablets:** one clean layer for tabs (they scroll sideways), the side drawer, the bottom bar and corner widgets. Diagnostic card counts no longer rebuild random question sets on every screen redraw.
+* **Cleanup:** 20 unused or overridden functions removed (old PDF builders, old lesson editor, drag helpers).
+* **PDF files for phones:** upload them to your site in `files/pdf/` as `PSAD-Problem-Set.pdf`, `MSTHC-Problem-Set.pdf`, `HGE-Problem-Set.pdf`. The content editor does not carry files.
+
+## v15: per-subtopic PDFs for phones and tablets
+* The per-subject downloads (`PSAD-Problem-Set.pdf` etc.) are replaced by **one PDF per subtopic**, listed in `content.json` under `pdfs`.
+* **Your workflow (admin):** on a computer, log in as admin, open Tools > PDF materials > Problem sets, select one topic and make the PDF. Admin PDFs have **no watermark and no email**, so they are clean for GitHub. Then open `content-editor.html` > **Mobile PDFs**, pick subject and subtopic, choose the PDF (it uploads to `files/pdf/`) or type its path, and Add. Publish `content.json` as usual.
+* **Students:** on phones and tablets they see the list per subject and subtopic. When they tap Download, the site stamps their email diagonally across every page (about 25 marks in the whole file) plus a footer line with email and date, and records "Licensed to email" in the file properties.
+* **Admin on a phone or tablet** gets the original file without a stamp.
+* The stamping uses pdf-lib from cdnjs, loaded only when a student downloads. The PDF files must be on the same site (`files/pdf/...`).
