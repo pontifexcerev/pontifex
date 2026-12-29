@@ -3693,4 +3693,16 @@ setInterval(()=>{try{
 #main .sh:is([data-sec=home],[data-sec=b0],[data-sec=b1],[data-sec=b2]) .sx-a{display:none}
 #main .sh[data-sec=home] .hero.split,#land .lh{padding:24px 18px!important}}
 </style>
+<style>/* photo headers: picture extends past the text, text stays on the page's left edge */
+:root{--bleed:clamp(12px,2vw,28px)}
+#main .sh:is([data-sec=home],[data-sec=b0],[data-sec=b1],[data-sec=b2]):not(.ovw):not(.nohd) .sx{display:grid!important;grid-template-columns:minmax(0,1fr)!important;margin-inline:calc(-1 * var(--bleed))!important;padding:32px var(--bleed)!important;border:1px solid var(--bd)!important;border-radius:var(--rl)!important}
+#main .sh:is([data-sec=home],[data-sec=b0],[data-sec=b1],[data-sec=b2]):not(.ovw):not(.nohd) .sx .sx-a{display:none!important}
+#main .sh:is([data-sec=home],[data-sec=b0],[data-sec=b1],[data-sec=b2]):not(.ovw):not(.nohd) .sx .sx-t{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+#main .sh:is([data-sec=home],[data-sec=b0],[data-sec=b1],[data-sec=b2]):not(.ovw):not(.nohd) .sx .sx-t>*{margin:0}
+#main .sh:is([data-sec=home],[data-sec=b0],[data-sec=b1],[data-sec=b2]):not(.ovw):not(.nohd) .sx .intro{max-width:60ch}
+#main .sh:is([data-sec=home],[data-sec=b0],[data-sec=b1],[data-sec=b2]):not(.ovw):not(.nohd) .sx .kp{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px 48px;margin-top:8px}
+#main .sh:is([data-sec=home],[data-sec=b0],[data-sec=b1],[data-sec=b2]):not(.ovw):not(.nohd) .sx .kp>div{min-width:0;padding:0;background:none!important;border:0!important}
+#main .sh:is([data-sec=home],[data-sec=b0],[data-sec=b1],[data-sec=b2]):not(.ovw):not(.nohd) .sx .kp span{color:var(--tx)}
+#main .sh[data-sec=home] .hero.split,#land .lh{margin-inline:calc(-1 * var(--bleed));padding-inline:var(--bleed)!important}
+</style>
 </body></html>
