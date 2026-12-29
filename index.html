@@ -1246,7 +1246,7 @@ body.dopen .pxu-x{visibility:visible}
 <div id="sb" onclick="closeDrawer()" aria-hidden="true"></div>
 <nav id="side" aria-label="Sections"><div class="logo"><span class="pxl" role="img" aria-label="Pontifex logo"></span><span class="lt">PONTIFEX</span></div><div id="nav"></div>
 <div id="rmw" class="nl"></div><button class="nv nl" onclick="pxTour()"><i>?</i><span class="nl">Site tour</span></button><button class="nv hide-m" id="colb" style="margin-top:6px"><i>⇔</i><span class="nl">Collapse</span></button><p class="nl" style="font-size:11px;color:var(--mu);margin:4px 6px">Not affiliated with PRC or any government body. No pass guarantees.</p></nav>
-<header id="top"><button class="chip" id="menu" aria-label="Menu">☰</button><span class="pxl top-lg" role="img" aria-label="Pontifex"></span><span id="pt" class="pt hide-m"></span><span class="sp"></span><button class="chip m" id="cd" onclick="mgr('dates')"></button><button class="chip" id="sk" onclick="mgr('streak')"></button><button class="chip m" id="tc" style="display:none" onclick="ftOpen()"></button><button class="chip m" id="xp" onclick="mgr('xp')" aria-label="Level and XP"></button><button class="chip" id="tourb" onclick="pxTour()" aria-label="Site tour" title="Site tour">?</button><button class="chip" id="bl" onclick="go('prof','Billing')"></button><button class="chip" id="sy" onclick="syncNow()" aria-label="Account sync status" style="display:none">☁</button><button class="chip" id="srch">Search ⌘K</button><button class="chip" id="md" hidden style="display:none"></button><button class="chip" id="me" onclick="go('prof','Customize profile')" aria-label="Open my profile"></button><button class="chip" id="th" aria-label="Toggle theme">◐ Theme</button><button class="chip" id="lo" onclick="logout()">Log out</button></header>
+<header id="top"><button class="chip" id="menu" aria-label="Menu">☰</button><span class="pxl top-lg" role="img" aria-label="Pontifex"></span><span id="pt" class="pt hide-m"></span><span class="sp"></span><button class="chip m" id="cd" onclick="mgr('dates')"></button><button class="chip" id="sk" onclick="mgr('streak')"></button><button class="chip m" id="tc" style="display:none" onclick="ftOpen()"></button><button class="chip m" id="xp" onclick="mgr('xp')" aria-label="Level and XP"></button><button class="chip" id="tourb" onclick="pxTour()" aria-label="Site tour" title="Site tour">?</button><button class="chip" id="bl" onclick="go('prof','Billing')"></button><button type="button" class="chip" id="bgm" aria-pressed="true">♪ Music on</button><button class="chip" id="sy" onclick="syncNow()" aria-label="Account sync status" style="display:none">☁</button><button class="chip" id="srch">Search ⌘K</button><button class="chip" id="md" hidden style="display:none"></button><button class="chip" id="me" onclick="go('prof','Customize profile')" aria-label="Open my profile"></button><button class="chip" id="th" aria-label="Toggle theme">◐ Theme</button><button class="chip" id="lo" onclick="logout()">Log out</button></header>
 <main id="main"></main></div>
 <nav id="bot" aria-label="Main"></nav>
 <div id="pm" onclick="if(event.target.id=='pm')pmx()"><div class="c" id="pmb"></div></div><div id="cmd"><div class="c"><input type="text" id="ci" placeholder="Jump to a subject, formula, or tool"><ul id="cl"></ul></div></div>
@@ -1870,7 +1870,7 @@ function route(k){const m=k.match(/^h(\d):(.*)$/);
  if(k=='chal:Daily challenge')return `<div class="mp"><div class="c"><h3>Today’s problem</h3><p>${dc().q}</p><input type="text" id="dc" placeholder="Answer, ${dc().ph}" aria-label="Answer" style="max-width:240px"><div class="row" style="margin-top:12px"><button class="btn" onclick="dchk()">Check answer</button><button class="btn" onclick="$('#dr').textContent=dc().hint">Show hint</button></div><p id="dr" style="margin-top:12px"></p></div><div class="c"><h3>Your streak</h3><div class="big">${streak()}</div><div class="bar"><b style="width:${Math.min(100,streak()*10)}%"></b></div><p style="margin-top:8px">Solve today’s problem to count toward your streak.</p></div></div>`;
  if(k=='chal:Formula of the day')return `<div class="g">${FD[mode=='col'?1:0].map(x=>card(x[0],x[1]||'')).join('')}</div>`;
 
- if(k=='home:Overview')return todayCard()+homeBrief();
+ if(k=='home:Overview')return homeBrief(todayCard());
  if(k=='lib:Textbook references')return resTab('lib'+mode,'code');if(k=='lib:Tables and charts')return resTab('lib'+mode,'tbl');if(k=='lib:Videos')return resTab('lib'+mode,'vid');
  if(k=='diag:Overview'){const t0=tab;tab='Overview_';let h='';try{h=body()}finally{tab=t0}return miniCard()+h}
  if(k=='diag:Overview_'){const dn=EX.reduce((a,e,s)=>a+[1,2].filter(p=>RH.some(h=>h.t==dxT(s,p))).length,0);return `<div class="g">${EX.map((e,s)=>`<div class="c"><span class="chip">${e.day}</span><h3 style="margin-top:8px">${e.id} · ${e.w}%</h3>${mt(BA[s])}${[1,2].map(p=>{const t=dxT(s,p),l=RH.find(h=>h.t==t&&rsOk(h)),pr=dxP(t),n=dxC(pr),act=pr?`go('diag','${e.id}');dxResume('${t}')`:l?`go('diag','${e.id}');viewAttempt('${t}')`:`go('diag','${e.id}');rst(QLD(${s},${p}),'${t}')`;return `<div class="sw" style="align-items:flex-start;gap:10px"><span style="flex:1"><b>Diagnostic ${p}: ${dxName(s,p)}</b><br><small style="color:var(--mu)">${durTxt(TIMING().diag)} · ${pr?'In progress: '+n+' of '+pr.a.length+' answered':l?'Last: '+l.c+' of '+l.n+' ('+l.av+'%) on '+l.d:dxN(s,p)+' questions, not taken'}</small></span><button class="chip" onclick="${act}">${pr?'Resume':l?'View result':'Start'}</button></div>`}).join('')}</div>`).join('')}</div><p style="margin-top:14px"><b>${dn} of 6 diagnostics completed.</b> Each subject has a foundation part and a second part, and results are never mixed between subjects. Progress saves automatically, so you can resume where you stopped.</p>`}
@@ -1927,8 +1927,8 @@ function fxIn(){const mn=$('#main'),mc=lastM!==null&&mode!=lastM,sc=sec!=lastS||
   mn.querySelectorAll('.big').forEach(el=>{const m=el.textContent.trim().match(/^(\+?)([\d,]+(?:\.\d+)?)(%?)$/);if(!m)return;const end=parseFloat(m[2].replace(/,/g,'')),dec=(m[2].split('.')[1]||'').length,t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/900),v=end*(1-Math.pow(1-p,3));el.textContent=m[1]+(dec?v.toFixed(dec):Math.round(v).toLocaleString('en-US'))+m[3];if(p<1)requestAnimationFrame(f)})(t0)})}
  lastS=sec;lastT=tab;lastM=mode}
 document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.c');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}});
-function homeBrief(){const b=mode=='brd',G=b?FB:FCL;
- return `<div class="hero split"><div><div class="wm"><span class="pxl" role="img" aria-label="Pontifex logo"></span>PONTIFEX</div><div class="eyebrow">${b?'Civil Engineer licensure review':'Civil engineering coursework'}</div><div class="ttl">${b?'Pass the boards with a plan built around three subjects.':'Every course in your curriculum, in order.'}</div><p class="lead">${b?'Pontifex organizes your review around PSAD, MSTHC, and HGE, the three subjects that decide the Civil Engineer Licensure Examination. Find your weak spots, study each subject on its own, and rehearse the exam with mocks that check the 70 average and the 50 floor.':'Pontifex maps your civil engineering coursework by prerequisite, gives every subject its own section, and supports your plates, thesis, and semester planning.'}</p><div class="row" style="margin-top:20px">${b?`<button class="btn v" onclick="go('diag')">Take the diagnostic</button><button class="btn" onclick="go('guide')">Read the exam guide</button>`:`<button class="btn v" onclick="go('map')">Open the curriculum map</button><button class="btn" onclick="go('subj')">Browse subjects</button>`}<button class="btn" onclick="go('home','Today')">Go to my dashboard</button></div></div><div class="art">${BRIDGE}</div></div>
+function homeBrief(mid){const b=mode=='brd',G=b?FB:FCL;
+ return `<div class="hero split"><div><div class="wm"><span class="pxl" role="img" aria-label="Pontifex logo"></span>PONTIFEX</div><div class="eyebrow">${b?'Civil Engineer licensure review':'Civil engineering coursework'}</div><div class="ttl">${b?'Pass the boards with a plan built around three subjects.':'Every course in your curriculum, in order.'}</div><p class="lead">${b?'Pontifex organizes your review around PSAD, MSTHC, and HGE, the three subjects that decide the Civil Engineer Licensure Examination. Find your weak spots, study each subject on its own, and rehearse the exam with mocks that check the 70 average and the 50 floor.':'Pontifex maps your civil engineering coursework by prerequisite, gives every subject its own section, and supports your plates, thesis, and semester planning.'}</p><div class="row" style="margin-top:20px">${b?`<button class="btn v" onclick="go('diag')">Take the diagnostic</button><button class="btn" onclick="go('guide')">Read the exam guide</button>`:`<button class="btn v" onclick="go('map')">Open the curriculum map</button><button class="btn" onclick="go('subj')">Browse subjects</button>`}<button class="btn" onclick="go('home','Today')">Go to my dashboard</button></div></div><div class="art">${BRIDGE}</div></div>${mid||''}
  ${b?strip([['3','subjects','PSAD, MSTHC, HGE'],['35 · 35 · 30','weights','share of the exam'],['70','general average','needed to pass'],['50','subject floor','no subject below it']]):strip([['27','subjects','in the curriculum map'],['10','subject sections','each with its own tools'],['4','coursework tools','plates, thesis, software, guides']])}
  <h3 class="sub">How it works</h3><div class="tl">${(b?STB:STC).map(x=>`<div><div class="nd2">${x[0]}</div><h4>${x[1]}</h4><p>${x[2]}</p><button class="chip" onclick="go('${x[3]}')">Start</button></div>`).join('')}</div>
  <h3 class="sub">What’s inside</h3>${G.map(([g,it])=>`<div class="fg"><h3>${g}</h3><div>${it.map(x=>`<button class="fr" onclick="go('${x[2]}')"><span><b>${x[0]}</b><em>${x[1]}</em></span><i>→</i></button>`).join('')}</div></div>`).join('')}
@@ -3365,9 +3365,7 @@ function click(){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webki
 function toggle(label,icon,on,fn){const b=D.createElement('button'),side=q('#side');if(!side)return;b.type='button';b.className='nv';b.title=label;b.innerHTML='<i>'+icon+'</i><span class="nl"></span>';
 const paint=()=>{b.lastChild.textContent=label+(on?': on':': off');b.setAttribute('aria-pressed',on)};paint();b.onclick=()=>{on=!on;paint();fn(on)};side.insertBefore(b,q('#colb'))}
 toggle('Click sound','♪',snd,v=>{snd=v;put('pxu_sound',v);click()});
-/* stamps: only after the app confirms */
-const toastEl=q('#toast');
-if(toastEl)new MutationObserver(()=>{const t=toastEl.textContent;if(/\b(saved|updated)\b/i.test(t)&&!/\b(not|no longer)\b/i.test(t))mark('SAVED')}).observe(toastEl,{childList:true,characterData:true,subtree:true});
+/* stamps */
 D.addEventListener('click',e=>{const b=e.target.closest('button,.ch');if(!b)return;
  if(b.matches('[onclick="rsub()"]'))setTimeout(()=>{if(typeof RN!=='undefined'&&RN&&RN.done)mark('SUBMITTED')},0);
  else if(b.matches('.ch')){const n=D.querySelectorAll('.fb').length;setTimeout(()=>{if(D.querySelectorAll('.fb').length>n)mark('CHECKED')},60)}},true);
@@ -3475,11 +3473,6 @@ let pending;
 const toastEl=q('#toast');
 if(toastEl)new MutationObserver(()=>{const t=toastEl.textContent;if(/^Streak updated/.test(t))anim(q('#sk'),[{translate:'0 0',opacity:1},{translate:'0 -14px',opacity:0,offset:.4},{translate:'0 14px',opacity:0,offset:.41},{translate:'0 0',opacity:1}],{duration:600});
  if(pending&&/\b(saved|synced)\b/i.test(t)&&!/could not|not /i.test(t))pending()}).observe(toastEl,{childList:true,characterData:true,subtree:true});
-D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!(b.id==='sy'||/^\s*(Save|Sync)/.test(b.textContent)))return;
- const label=b.textContent,find=()=>b.isConnected?b:[...D.querySelectorAll('button')].find(x=>x.textContent===label);
- const end=()=>{pending=null;D.querySelectorAll('.pxu-busy').forEach(x=>x.classList.remove('pxu-busy'))};
- pending=()=>{pending=null;setTimeout(()=>{end();const x=find();if(!x)return;x.classList.add('pxu-done');setTimeout(()=>x.classList.remove('pxu-done'),900)},300)};
- setTimeout(()=>{const x=find();if(x&&pending)x.classList.add('pxu-busy')},0);const mine=pending;setTimeout(()=>{if(pending===mine)end()},6000)},true);
 
 /* card opens into its page, and shrinks back */
 let card,origin;
@@ -3525,7 +3518,7 @@ function paint(){
  const tabs=host&&host.querySelector(':scope>.tabs'),on=tabs&&tabs.querySelector('.tab.on');
  if(!host||(on&&!/^Overview/.test(on.textContent))||typeof DL!=='function'){if(el)el.remove();return}
  const d=DL(),state=d==null||(typeof ST!=='undefined'&&!ST.ex)?'none':d<0?'past':d===0?'today':'run';
- if(!el){el=document.createElement('section');el.id='pxu-clock';tabs?tabs.after(el):host.prepend(el)}
+ if(!el){el=document.createElement('section');el.id='pxu-clock';const hero=host.querySelector('.hero.split');hero?hero.after(el):tabs?tabs.after(el):host.prepend(el)}
  if(el.dataset.s!==state){el.dataset.s=state;
   el.innerHTML=state==='run'?'<p>Time until exam day</p><div class="pxu-units" role="timer">'+['Days','Hours','Minutes','Seconds'].map(n=>'<div><b></b><span>'+n+'</span></div>').join('')+'</div>'
   :'<p>'+(state==='today'?'Exam day is today. You’ve got this.':state==='past'?'Your exam date has passed.':'Set your exam date to start the countdown.')+'</p>'+(state==='today'?'':'<button type="button" class="btn" onclick="mgr(\'dates\')">Set exam date</button>')}
@@ -3537,6 +3530,31 @@ function paint(){
   if(had&&!rm.matches)b.animate([{transform:'perspective(300px) rotateX(-90deg)'},{transform:'perspective(300px) rotateX(0)'}],{duration:320,easing:'ease-out'})})}
 new MutationObserver(ms=>{if(ms.some(m=>!(m.target.closest&&m.target.closest('#pxu-clock'))))paint()}).observe(main,{childList:true,subtree:true});
 setInterval(paint,1000);paint();
+})();
+</script>
+<style>#bgm{white-space:nowrap;border:2px solid var(--v);font-weight:700}#bgm[aria-pressed="true"]{background:var(--v);color:#14131a}@media(max-width:600px){#bgm i{display:none}}</style>
+<script>/* background music: bgm.mp3 beside index.html */
+(()=>{
+const b=document.getElementById('bgm');if(!b)return;
+const a=new Audio('bgm.mp3');a.loop=true;a.volume=.35;a.preload='none';
+let on=true;try{on=localStorage.getItem('px_bgm')!=='0'}catch(e){}
+/* true while a diagnostic, exam, quiz, drill or battle is open; problem sets and trap retry keep the music */
+const busy=()=>{try{
+ if(typeof SQRN!=='undefined'&&SQRN)return true;
+ if(typeof BT1!=='undefined'&&BT1&&(BT1.phase==='count'||BT1.phase==='play'))return true;
+ return !!(typeof RN!=='undefined'&&RN&&!RN.done&&!PRAC(RN.title)&&document.querySelector('.qpg,[id^="q0"],input[name^="rq"]'))
+}catch(e){return false}};
+function paint(q){const t=a.error?'unavailable':!on?'off':q?'paused':a.paused?'play':'on',h='♪ <i>Music </i>'+t;
+ if(b.dataset.t===t)return;b.dataset.t=t;b.innerHTML=h;b.setAttribute('aria-pressed',t==='on');
+ b.title=a.error?'bgm.mp3 could not be loaded':q?'Music returns when you finish or close this assessment':'Turn background music on or off'}
+function sync(){const q=busy();
+ if(!on||q){if(!a.paused)a.pause()}else if(a.paused&&!a.error)a.play().then(()=>paint(busy())).catch(()=>paint(busy()));
+ paint(q)}
+b.onclick=()=>{if(on&&a.paused&&!busy()){sync();return}on=!on;try{localStorage.setItem('px_bgm',on?'1':'0')}catch(e){}sync()};
+/* browsers only allow sound after the first tap or key press */
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(!b.contains(e.target))setTimeout(sync,0)},true));
+a.addEventListener('error',()=>paint(busy()));
+setInterval(sync,500);paint(busy());
 })();
 </script>
 </body></html>
