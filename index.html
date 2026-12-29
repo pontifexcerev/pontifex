@@ -3533,10 +3533,10 @@ setInterval(paint,1000);paint();
 })();
 </script>
 <style>#bgm{white-space:nowrap;border:2px solid var(--v);font-weight:700}#bgm[aria-pressed="true"]{background:var(--v);color:#14131a}@media(max-width:600px){#bgm i{display:none}}</style>
-<script>/* background music: bgm.mp3 beside index.html */
+<script>/* background music: same folder as the warning sounds */
 (()=>{
 const b=document.getElementById('bgm');if(!b)return;
-const a=new Audio('bgm.mp3');a.loop=true;a.volume=.35;a.preload='none';
+const a=new Audio('files/sounds/bgm.mp3');a.loop=true;a.volume=.35;a.preload='none';
 let on=true;try{on=localStorage.getItem('px_bgm')!=='0'}catch(e){}
 /* true while a diagnostic, exam, quiz, drill or battle is open; problem sets and trap retry keep the music */
 const busy=()=>{try{
@@ -3546,7 +3546,7 @@ const busy=()=>{try{
 }catch(e){return false}};
 function paint(q){const t=a.error?'unavailable':!on?'off':q?'paused':a.paused?'play':'on',h='♪ <i>Music </i>'+t;
  if(b.dataset.t===t)return;b.dataset.t=t;b.innerHTML=h;b.setAttribute('aria-pressed',t==='on');
- b.title=a.error?'bgm.mp3 could not be loaded':q?'Music returns when you finish or close this assessment':'Turn background music on or off'}
+ b.title=a.error?'files/sounds/bgm.mp3 could not be loaded':q?'Music returns when you finish or close this assessment':'Turn background music on or off'}
 function sync(){const q=busy();
  if(!on||q){if(!a.paused)a.pause()}else if(a.paused&&!a.error)a.play().then(()=>paint(busy())).catch(()=>paint(busy()));
  paint(q)}
