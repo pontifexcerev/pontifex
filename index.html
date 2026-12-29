@@ -1219,6 +1219,23 @@ th,.kp span,.tab,.btn,.chip{font-family:var(--fb)!important;letter-spacing:0}
 .pxu-done::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:var(--tx)}
 @keyframes pxu-spin{to{rotate:1turn}}
 @media(prefers-reduced-motion:reduce){.pxu-busy::after{animation:none}}
+/* ===== PXU 11. calendar flip, menu to close ===== */
+#cd{transform-origin:50% 0;border-top:3px solid var(--acc)!important}
+.pxu-bars{display:block;position:relative;width:18px;height:14px;margin:auto}
+.pxu-bars b{position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:currentColor;top:6px;transition:translate .28s var(--pxu-spring),rotate .28s var(--pxu-spring),opacity .15s}
+.pxu-bars b:first-child{translate:0 -6px}.pxu-bars b:last-child{translate:0 6px}
+body.dopen .pxu-bars b{translate:0 0;rotate:45deg;transition-delay:.1s}
+body.dopen .pxu-bars b:nth-child(2){opacity:0}body.dopen .pxu-bars b:last-child{rotate:-45deg}
+.pxu-x{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top,0px));width:44px;height:44px;border:0;background:none;color:var(--tx);cursor:pointer;visibility:hidden}
+body.dopen .pxu-x{visibility:visible}
+@media(prefers-reduced-motion:reduce){.pxu-bars b{transition:none}}
+/* ===== PXU 12. exam flip clock ===== */
+#pxu-clock{margin:0 0 24px;padding:18px;border:1px solid var(--bd);border-radius:var(--rl);background:var(--p2);text-align:center}
+#pxu-clock p{margin:0 0 12px;font-weight:600}
+.pxu-units{display:flex;justify-content:center;gap:clamp(6px,2vw,16px)}
+.pxu-units div{flex:1;max-width:120px}.pxu-units span{display:block;font-size:13px;color:var(--mu);margin-top:6px}
+.pxu-units b{display:block;position:relative;padding:12px 0;border-radius:10px;background:var(--p);border:1px solid var(--bd);border-top:3px solid var(--acc);font:700 clamp(28px,7vw,52px)/1.1 var(--fd);font-variant-numeric:tabular-nums}
+.pxu-units b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--bd)}
 /* ===== PXU 6. reduced motion: snap ===== */
 @media(prefers-reduced-motion:reduce){.btn,.chip,.ch,.tab,.nv,summary,#main .g>.c,#pxu-stamp,.tab::after,#main a::after,details::details-content{transition:none!important}.btn,.chip,.ch,.tab,.nv,summary,#main .g>.c{scale:1!important;translate:none!important}#main .g>.c{transform:none!important}#bg{translate:none;scale:1}.pxu-wait{opacity:1}}
 </style><link rel="stylesheet" href="files/katex/katex.min.css"><script defer src="files/katex/katex.min.js"></script><script defer src="files/katex/px-math.js"></script></head><body>
@@ -1688,7 +1705,7 @@ function homeB(){const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good 
 function fb(q){q=q.toLowerCase();const L=FLm(),c=mode=='col'?'c':'f',r=L.filter(f=>(fbt=='All'||f[3]==fbt)&&f.join(' ').toLowerCase().includes(q));$('#fl').innerHTML=r.length?r.map(f=>`<div class="c">${bkb(c+L.indexOf(f))}<span class="chip">${f[3]}</span><h3 style="margin-top:8px">${f[0]}</h3><p class="m" style="color:var(--ac)">${f[1]}</p><p>${f[2]}</p></div>`).join(''):card('No match','Try another word.')}
 const SHORT=['Mathematics','Foundation','Surveying','Structural','Fluids','Geotechnical','Highway and traffic','Transportation','Construction','Laws and ethics'],ICO=['∑','⊥','◬','▥','≋','▼','═','➤','▣','§'],HM=[78,55,62,41,28,48,55,55,66,58],TRK='MFVSWGHTCP',TH={M:0,F:1,V:2,S:3,W:4,G:5,H:6,T:7,C:8,P:9};
 HUBS.forEach((h,i)=>S.push(['h'+i,SHORT[i],ICO[i],HT]));
-const H10=HUBS.map((h,i)=>'h'+i).join(' '),MODES={brd:[['Start here','diag home guide news'],['Learn','b0 b1 b2 lib cer'],['Practice and exams','prac mock chal'],['Tools','plan tools pdfm'],['Progress and rewards','prog ach comp'],['Community','room wall ask'],['Account','prof']],col:[['Learn','home news map subj'],['Subjects',H10],['Coursework','stu plan'],['Practice','chal'],['Tools','tools lib'],['Rewards','ach comp'],['Account','prof']]},
+const H10=HUBS.map((h,i)=>'h'+i).join(' '),MODES={brd:[['Start here','home diag guide news'],['Learn','b0 b1 b2 lib cer'],['Practice and exams','prac mock chal'],['Tools','plan tools pdfm'],['Progress and rewards','prog ach comp'],['Community','room wall ask'],['Account','prof']],col:[['Learn','home news map subj'],['Subjects',H10],['Coursework','stu plan'],['Practice','chal'],['Tools','tools lib'],['Rewards','ach comp'],['Account','prof']]},
 TM={'col:plan':['Calendar','Study timer','Deadlines']},GCL={},BAR={brd:[['home','Home'],['diag','Diagnose'],['prac','Practice'],['mock','Mocks'],['prog','Progress']],col:[['home','Home'],['map','Map'],['subj','Subjects'],['stu','Corner'],['plan','Planner']]};
 let mode='brd';
 const inMode=(id,m)=>MODES[m].some(g=>g[1].split(' ').includes(id)),tabsOf=s=>TM[mode+':'+s[0]]||s[3];
@@ -2352,7 +2369,7 @@ function an(){x.clearRect(0,0,W,H);if(window.PXLITE)return;if(window.LD||documen
  PU=PU.filter(p=>(p.t+=.006*Math.max(calm,.3))<1);PU.forEach(p=>{x.globalAlpha=LA;x.drawImage(SQ,p.a.x+(p.b.x-p.a.x)*p.t-12,p.a.y+(p.b.y-p.a.y)*p.t-12,24,24)});
  x.globalAlpha=1;requestAnimationFrame(an)}
 /* loader */
-function start(){document.body.classList.toggle('in',!!UID);if(UID){applyPrefs();if(CLOUD&&!(CP&&CP.approved))gateShow(CP?'pending':'checking');pxViewRestore();draw()}else $('#land').innerHTML=landHTML();$('#lbr').innerHTML='';const L=$('#load');let seen=false;try{seen=localStorage.getItem('px')}catch(e){}try{localStorage.setItem('px','1')}catch(e){}
+function start(){document.body.classList.toggle('in',!!UID);if(UID){applyPrefs();if(CLOUD&&!(CP&&CP.approved))gateShow(CP?'pending':'checking');pxViewRestore();try{if(!sessionStorage.getItem('pxu_in')){sessionStorage.setItem('pxu_in','1');mode='brd';sec='home';tab='Overview';PXSCR=null}}catch(e){}draw()}else{try{sessionStorage.removeItem('pxu_in')}catch(e){}$('#land').innerHTML=landHTML()}$('#lbr').innerHTML='';const L=$('#load');let seen=false;try{seen=localStorage.getItem('px')}catch(e){}try{localStorage.setItem('px','1')}catch(e){}
  const dur=R?600:seen?1500:2600,t0=performance.now();(function f(){const p=Math.min(1,(performance.now()-t0)/dur);$('#ln').style.width=(p*50)+'vw';$('#ct').textContent=String(Math.round(p*100)).padStart(3,'0');$('#ls').textContent=(seen?['Welcome back','Day '+Math.max(1,streak())+' · '+(DL()==null?'set your exam date':DL()+' days to boards'),'Setting the exam clock','Ready']:['Loading subjects','Preparing your plan','Setting the exam clock','Ready'])[Math.min(3,p*4|0)];
  if(p<1)return requestAnimationFrame(f);$('#ln').style.boxShadow='0 0 24px var(--ac)';L.style.opacity=0;setTimeout(()=>{L.remove();rs();if(!window.PXLITE&&!initGL())an()},600)})()}
 addEventListener('resize',()=>{if(innerWidth<=760)$('#app').classList.remove('col');else closeDrawer();if(W)rs()});
@@ -3485,6 +3502,41 @@ function change(){steps();finish();const key=(q('#pt')||{}).textContent||'',bar=
  pos=now;last={key,sec,i};}
 
 let queued;new MutationObserver(()=>{if(!queued){queued=1;queueMicrotask(()=>{queued=0;change()})}}).observe(main,{childList:true,subtree:true});change();
+})();
+</script>
+<script>/* PXU calendar flip + menu icon */
+(()=>{
+const q=s=>document.querySelector(s),icon='<i class="pxu-bars" aria-hidden="true"><b></b><b></b><b></b></i>',m=q('#menu'),side=q('#side'),cd=q('#cd'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+if(m)m.innerHTML=icon;
+if(side){const x=document.createElement('button');x.type='button';x.className='pxu-x';x.setAttribute('aria-label','Close menu');x.innerHTML=icon;x.onclick=()=>drawerSet(false);side.append(x)}
+if(!cd)return;
+const flip=()=>{if(!rm.matches)cd.animate([{transform:'perspective(300px) rotateX(-95deg)',opacity:.2},{transform:'perspective(300px) rotateX(18deg)',opacity:1,offset:.65},{transform:'perspective(300px) rotateX(0)'}],{duration:520,easing:'ease-out'})};
+let last=cd.textContent;
+new MutationObserver(()=>{const t=cd.textContent;if(t!==last){last=t;flip()}}).observe(cd,{childList:true,characterData:true,subtree:true});
+/* first flip once the loading screen is out of the way */
+let n=0;const wait=setInterval(()=>{const r=cd.getBoundingClientRect(),hit=r.width&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(hit&&cd.contains(hit)){clearInterval(wait);flip()}else if(++n>100)clearInterval(wait)},300);
+})();
+</script>
+<script>/* PXU exam flip clock on Home */
+(()=>{
+const main=document.querySelector('#main'),rm=matchMedia('(prefers-reduced-motion: reduce)');if(!main)return;
+function paint(){
+ const host=main.querySelector('.sh[data-sec="home"] .sx-b');let el=document.getElementById('pxu-clock');
+ const tabs=host&&host.querySelector(':scope>.tabs'),on=tabs&&tabs.querySelector('.tab.on');
+ if(!host||(on&&!/^Overview/.test(on.textContent))||typeof DL!=='function'){if(el)el.remove();return}
+ const d=DL(),state=d==null||(typeof ST!=='undefined'&&!ST.ex)?'none':d<0?'past':d===0?'today':'run';
+ if(!el){el=document.createElement('section');el.id='pxu-clock';tabs?tabs.after(el):host.prepend(el)}
+ if(el.dataset.s!==state){el.dataset.s=state;
+  el.innerHTML=state==='run'?'<p>Time until exam day</p><div class="pxu-units" role="timer">'+['Days','Hours','Minutes','Seconds'].map(n=>'<div><b></b><span>'+n+'</span></div>').join('')+'</div>'
+  :'<p>'+(state==='today'?'Exam day is today. You’ve got this.':state==='past'?'Your exam date has passed.':'Set your exam date to start the countdown.')+'</p>'+(state==='today'?'':'<button type="button" class="btn" onclick="mgr(\'dates\')">Set exam date</button>')}
+ if(state!=='run')return;
+ const end=new Date();end.setHours(0,0,0,0);end.setDate(end.getDate()+d);
+ let t=Math.max(0,Math.floor((end-Date.now())/1000));
+ const v=[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60];
+ el.querySelectorAll('b').forEach((b,i)=>{const x=String(v[i]).padStart(2,'0');if(b.textContent===x)return;const had=b.textContent;b.textContent=x;
+  if(had&&!rm.matches)b.animate([{transform:'perspective(300px) rotateX(-90deg)'},{transform:'perspective(300px) rotateX(0)'}],{duration:320,easing:'ease-out'})})}
+new MutationObserver(ms=>{if(ms.some(m=>!(m.target.closest&&m.target.closest('#pxu-clock'))))paint()}).observe(main,{childList:true,subtree:true});
+setInterval(paint,1000);paint();
 })();
 </script>
 </body></html>
