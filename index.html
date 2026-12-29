@@ -2469,7 +2469,7 @@ const adQ=async v=>{AD.busy=1;try{let r;if(v=='overview'){const wk=new Date(Date
 function adGo(v){AD.v=v;AD.d=null;adQ(v);draw()}
 async function adSet(id,ok){await SBC.from('profiles').update({approved:ok}).eq('id',id);toast(ok?'Approved':'Access removed');adQ(AD.v)}
 const REGIONS=['Ilocos Region (I)','Cagayan Valley (II)','Central Luzon (III)','Calabarzon (IV-A)','Mimaropa (IV-B)','Bicol Region (V)','Western Visayas (VI)','Central Visayas (VII)','Eastern Visayas (VIII)','Zamboanga Peninsula (IX)','Northern Mindanao (X)','Davao Region (XI)','Soccsksargen (XII)','Caraga (XIII)','National Capital Region','Cordillera Administrative Region','Bangsamoro (BARMM)','Outside the Philippines'];
-const shw=k=>{const d={school:true,center:true,region:false,bio:true};return me.sh&&k in me.sh?!!me.sh[k]:d[k]};
+const shw=k=>{if(k=='school')return true;const d={school:true,center:true,region:false,bio:true};return me.sh&&k in me.sh?!!me.sh[k]:d[k]};
 const RCL=()=>[...new Set([...(CFG.reviewCenters||[]),'Self-review'])];
 const shList=()=>{if(!ST.priv.lb)return '<p>Nothing. You are hidden from leaderboards.</p>';if(me.anon)return '<p>Only the name "Anonymous" and your XP. Your nickname, photo, school, review center, region, and bio are hidden.</p>';const it=[['Nickname, icon or photo, title, and badges',1],['Your XP and rank',1],['School',shw('school')&&me.school],['Review center',shw('center')&&me.center],['Region',shw('region')&&me.region],['Bio',shw('bio')&&me.bio]];return `<ul class="shl">${it.filter(x=>x[1]).map(x=>`<li>${x[0]}</li>`).join('')}</ul><p>Never visible to others: your real name, email, study goals, exam date, and test results.</p>`};
 function shSet(k,v){me.sh={school:shw('school'),center:shw('center'),region:shw('region'),bio:shw('bio')};me.sh[k]=!!v;meSave();try{cQueue()}catch(e){}pvUp();const e=$('#shl');if(e)e.innerHTML=shList()}
@@ -2477,10 +2477,10 @@ function aboutHTML(){
  const row=(lab,k,inp)=>`<div class="abt"><div class="abt-h"><label>${lab}</label><label class="abt-s"><input type="checkbox" ${shw(k)?'checked':''} onchange="shSet('${k}',this.checked)" aria-label="Show ${lab.toLowerCase()} on my profile"> Show</label></div>${inp}</div>`;
  return `<div class="c" style="margin-top:16px"><h3>About you</h3><p>Other reviewees can see these on the leaderboard if you appear there. Use the Show switches to choose what is shared. Keep it light: no phone numbers, emails, addresses, or links.</p>`+
  row('Review center','center',`<input type="text" list="rcl" maxlength="60" placeholder="Choose from the list or type your own" value="${esc(me.center)}" oninput="meSet('center',this.value)" aria-label="Review center"><datalist id="rcl">${RCL().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`)+
- row('School','school',`<input type="text" maxlength="60" placeholder="School or university" value="${esc(me.school)}" oninput="meSet('school',this.value)" aria-label="School">`)+
+ `<div class="abt"><div class="abt-h"><label>School (required)</label><span class="abt-s">Always shown</span></div><input type="text" maxlength="60" required placeholder="School or university" value="${esc(me.school)}" oninput="meSet('school',this.value)" aria-label="School, required"></div>`+
  row('Region','region',`<select onchange="meSet('region',this.value)" aria-label="Region"><option value="">Prefer not to say</option>${REGIONS.map(r=>`<option ${me.region==r?'selected':''}>${r}</option>`).join('')}</select>`)+
  row('Bio','bio',`<input type="text" maxlength="100" placeholder="A short line about you" value="${esc(me.bio)}" oninput="meSet('bio',this.value)" aria-label="Bio">`)+
- `</div><div class="c" style="margin-top:16px"><h3>Private details</h3><p>Only the administrator can see this. It helps match payments to the right account. Other reviewees never see it.</p><input type="text" maxlength="60" placeholder="Your real name (optional)" value="${esc(me.real)}" oninput="meSet('real',this.value)" aria-label="Real name, private"></div>`}
+ `</div><div class="c" style="margin-top:16px"><h3>Private details</h3><p>Only the administrator can see this. It helps match payments to the right account. Other reviewees never see it.</p><input type="text" maxlength="60" required placeholder="Your real name (required)" value="${esc(me.real)}" oninput="meSet('real',this.value)" aria-label="Real name, private"></div>`}
 async function cMod(){try{const r=await SBC.from('profiles').select('moderated').eq('id',UID).maybeSingle();if(r&&r.data&&r.data.moderated){me.nick='Reviewee';me.bio='';me.school='';me.center='';me.region='';me.pic='';try{localStorage.setItem('pxme:'+UID,JSON.stringify(me))}catch(e){}await SBC.rpc('ack_moderation');sv();updMe();toast('The administrator reset parts of your profile. You can edit it again.');if(sec=='prof')draw()}}catch(e){}}
 async function adClear(id){const r=await SBC.rpc('admin_clear_profile',{p_id:id});toast(r.error?'Could not clear the profile':'Profile cleared');adQ(AD.v)}
 async function adPlan(id,days){const u=(AD.d||[]).find(x=>x.id==id)||{};let patch;if(!days)patch={plan:'free',plan_until:null};else{const base=Math.max(Date.now(),u.plan_until?new Date(u.plan_until).getTime():0);patch={plan:'premium',plan_until:new Date(base+days*864e5).toISOString()}}const{error}=await SBC.from('profiles').update(patch).eq('id',id);toast(error?'Could not update the plan':days?'Premium activated':'Set to free');adQ(AD.v)}
@@ -3174,7 +3174,7 @@ const TD={
 'plan:Calendar':'Add exams, quizzes and deadlines.','plan:Countdown':'Days left to each important date.','plan:Study timer':'The focus timer with breaks. You can lock the screen while you focus.','plan:Study plan':'A daily plan weighted toward your weakest subjects.',
 'chal:Daily challenge':'One problem a day.','chal:Formula of the day':'One formula to remember today.','chal:Weekly challenge':'A weekly goal with a progress bar.',
 'tools:Calculator techniques':'Key sequences for the Casio fx-991 for solving equations, tables and matrices.',
-'guide:Review flow':'The recommended order of review, with steps you can tick off.','guide:Licensure process':'Who can take the exam, how to apply and what happens after the results.','guide:Review timelines':'Sample plans for 3, 6 and 12 months of review.','comp:Assessment ranking':'A ranking by assessment scores, not XP.','mock:Weekly evaluation':'A new evaluation exam every week for PSAD, MSTHC and HGE.','lib:Search':'Type a topic (short names like rcd or geo work) to find references, videos, tables, lessons and formulas for it.','lib:Formula bank':'Formulas sorted by subject, then topic.','lib:Terminology':'Terms sorted by subject, then topic.','lib:Textbook references':'Chapter and page pointers to standard textbooks.','lib:Tables and charts':'Design tables and charts.','lib:Videos':'Review videos by topic.','lib:Bookmarks':'Items you saved.',
+'guide:Review flow':'The recommended order of review, with steps you can tick off.','guide:Licensure process':'Who can take the exam, how to apply and what happens after the results.','guide:Review timelines':'Sample plans for 3, 6 and 12 months of review.','comp:Assessment ranking':'A ranking by assessment scores, not XP.','mock:Weekly evaluation':'A new evaluation exam every week for PSAD, MSTHC and HGE.','lib:Search':'Type a topic (short names like rcd or geo work) to find references, videos, tables, lessons and formulas for it.','lib:My formula sheet':'The formulas you ticked, ready to print.','lib:Formula bank':'Formulas sorted by subject, then topic.','lib:Terminology':'Terms sorted by subject, then topic.','lib:Textbook references':'Chapter and page pointers to standard textbooks.','lib:Tables and charts':'Design tables and charts.','lib:Videos':'Review videos by topic.','lib:Bookmarks':'Items you saved.',
 'comp:Leaderboards':'See how you rank. You choose whether you appear.','comp:Timed battles':'Race another reviewee on ten problems.','comp:Squads and groups':'Team rankings and shared goals.','comp:Badges':'Badges you and others have earned.',
 'ach:Skill tree':'Your badge path across disciplines.','ach:Trophy case':'Your earned badges on display.','ach:Badge collection':'Every badge, earned or locked, with its requirements.',
 'prof:Customize profile':'Avatar, nickname, title and frame.','prof:Account':'Your name, school and exam target.','prof:Preferences':'Theme, low-data mode, confidence tags and integrity options.','prof:Privacy':'Choose what others can see.','prof:Study goals':'Daily study hours and target score.','prof:Devices and sync':'Which devices are signed in and the sync status.','prof:Billing':'Your plan and how to upgrade.'};
@@ -3186,7 +3186,7 @@ const PXG=[
  ['diag','Weakness report','Read your Weakness report',['Open <b>Weakness report</b> after any diagnostic.','Each subject lists its weak topics, below 70%, and the questions you missed.','Press <b>Study</b> on a subject to open its lessons.','Clear your results from the History tab if you want a clean start.'],'Weak topics are where the next hour of study pays off most.'],
  ['prac','Trap notebook','Your Trap notebook',['When you pick a tempting wrong choice, the question is saved here with the reason it is a trap.','Open a saved trap and retry it.','Keep retrying until the trap stops working on you.'],'Free accounts get the Trap notebook too, filled from the mini diagnostic.'],
  ['prac','Error notebook','Your Error notebook',['Every question you miss is saved here.','Filter by subject, then retry a group of them.'],''],
- ['b0','Problem sets','Problem sets',['Pick a topic and open its problem set.','Each answer is checked at once, with the solution under it.','Leave and come back: you can continue where you stopped or start over.','Use the PDF button to print a copy.'],'MSTHC and HGE work the same way.'],
+ ['b0','Problem sets','Problem sets',['Pick a topic and open its problem set.','Each answer is checked at once, with the solution under it.','Leave and come back: you can continue where you stopped or start over.','For longer solutions, press <b>Show next step</b> to reveal one line at a time, or <b>Show all</b>.','Use the PDF button to print a copy.'],'MSTHC and HGE work the same way.'],
  ['b0','Formulas','Formulas and flashcards',['Open <b>Formulas</b> and tick the ones you want to keep.','Open <b>Flashcards</b> to flip through terms and formulas.','Your ticked formulas become your own formula sheet in the Library.'],''],
  ['b0','Quizzes','Quizzes',['Choose a topic quiz. It is timed and can be taken once.','If you leave, the clock keeps running, and you resume at the same item.','After you submit, review the answer key and the solutions.'],''],
  ['mock','Weekly evaluation','Weekly evaluation exams',['Open <b>Mock exams</b>, then <b>Weekly evaluation</b>.','A new exam unlocks every week for PSAD, MSTHC and HGE.','Each can be taken once, and your score counts toward the Assessment ranking.','Unlock dates also appear on your calendar.'],''],
@@ -3199,13 +3199,19 @@ const PXG=[
  ['ach','Badge collection','Badges and titles',['Open <b>Badge collection</b> to see every badge and how to earn it.','Tap a badge on any profile to see it in full.','Wear an earned title from your profile.'],'Clearing your results also removes the badges earned from them.'],
  ['guide','Review flow','Board Guide',['<b>The exam</b>, <b>Coverage</b>, <b>Passing rule</b> and <b>Exam day</b> explain the board exam.','<b>Review flow</b> is the recommended order of study. Tick steps as you finish them.','<b>Licensure process</b> and <b>Review timelines</b> cover the application and sample schedules.'],''],
  ['room',null,'Study room',['Open the room to see how many reviewees are studying now.','Join with your avatar, or hide your nickname.','Use the shared 50 minute focus and 10 minute break timer.'],''],
+ ['news','New features','Announcements',['Open <b>Announcements</b> to see what changed.','Check <b>New features</b>, <b>Lessons added</b> and <b>Schedule</b> for updates.'],''],
+ ['chal','Daily challenge','Challenges',['Solve the <b>Daily challenge</b>.','Review the <b>Formula of the day</b>.','Track your <b>Weekly challenge</b> on its progress bar.'],''],
+ ['comp','Timed battles','Timed battles and squads',['<b>Timed battles</b> races you against another reviewee on ten problems.','<b>Squads and groups</b> shows team rankings and shared goals.'],''],
+ ['wall','Passers','Passers and Graduates wall',['Read approved stories under <b>Passers</b> and see photos under <b>Graduates</b>.','Use <b>Share your story</b> or <b>Post my graduation</b> to send your own. The team checks it first.'],''],
+ ['ask','Ask a problem','Ask a problem',['Post a problem you are stuck on.','Follow its status under <b>My questions</b>. It is checked before others can see it.'],''],
  ['prof',null,'Your profile',['Change your avatar, nickname and privacy.','<b>Devices and sync</b> shows which devices are signed in.','Replay this tour any time from the <b>?</b> button.'],'']
 ];
 function pxBuildTour(){const st=[],vis=q=>{const e=$(q);return e&&e.getBoundingClientRect().width>2&&e.getBoundingClientRect().height>2};
  st.push({c:1,ch:'Welcome',t:'Welcome to Pontifex',x:'This tour walks through every part of the site: the top bar, each menu group, and the tabs inside each section. You can use the highlighted buttons while you read. Move with Next and Back, jump with Contents, skip any time, and replay it later from the ? button.'});
  st.push({sel:'#nav',ch:'Getting around',t:'The menu',x:'Everything is sorted into groups. The group you are in stays open and the others fold away. Tap a group name to open or close it. On a phone, open the menu with the ☰ button.'});
- [['#cd','Days to the boards','Your countdown to the exam date. Tap it to set or change the date.'],['#sk','Your streak','Study a little every day to keep it alive. Tap to manage it.'],['#xp','Level and XP','You earn XP for answering and finishing tests. Tap to see where it came from.'],['#srch','Search','Jump to any section, subject or formula. Shortcut: Ctrl+K (⌘K on Mac).'],['#tourb','Tour button','This ? button replays the tour whenever you want.'],['#me','Your profile','Open your profile to change your avatar, privacy and preferences.']].forEach(([q,t,x])=>{if(vis(q))st.push({sel:q,ch:'Getting around',t,x})});
+ [['#cd','Days to the boards','Your countdown to the exam date. Tap it to set or change the date.'],['#sk','Your streak','Study a little every day to keep it alive. Tap to manage it.'],['#xp','Level and XP','You earn XP for answering and finishing tests. Tap to see where it came from.'],['#srch','Search','Jump to any section, subject or formula. Shortcut: Ctrl+K (⌘K on Mac).'],['#bgm','Background music','Turns the music on or off. It plays on a loop, pauses during diagnostics, exams, quizzes, drills and battles, and returns when you finish or close them. Problem sets keep the music.'],['#tourb','Tour button','This ? button replays the tour whenever you want.'],['#me','Your profile','Open your profile to change your avatar, privacy and preferences.']].forEach(([q,t,x])=>{if(vis(q))st.push({sel:q,ch:'Getting around',t,x})});
  if(vis('#rmw'))st.push({sel:'#rmw',ch:'Getting around',t:'Study room card',x:'A small live card: how many reviewees are studying now and the shared 50/10 timer. Tap it to open the room.'});
+ st.push({sec:'home',tab:'Overview',sel:'#pxu-clock',ch:'Getting around',t:'Exam day countdown',x:'On Home, this clock counts down the days, hours, minutes and seconds to your exam. If you have not set a date, set it here.'});
  MODES.brd.forEach(([g,ids])=>ids.split(' ').forEach(id=>{const s=S.find(x=>x[0]==id);if(!s||id=='b1'||id=='b2')return;const tabs=TM['brd:'+id]||s[3],nm=id=='b0'?'The three subjects: '+EX.map(e=>e.id).join(', '):s[1];
   st.push({id,sec:id,ch:g,t:nm,x:(SD[id]||'Open this section from the menu.')+(id=='b0'?' MSTHC and HGE work the same way.':'')});
   if(tabs.length>1)st.push({sec:id,tabs:tabs,ch:g,sel:'.tabs',t:(id=='b0'?'PSAD':s[1])+': the tabs',x:'Tap any tab to try it. Here is what each one does.'})}));
@@ -3249,7 +3255,7 @@ function pxTourEnd(silent){const d=$('#pxt');if(d)d.remove();document.removeEven
  if(PXT){const last=PXT.i,n=TOUR.length;Object.keys(GCL).forEach(k=>delete GCL[k]);Object.assign(GCL,PXT.gs||{});PXT=null;drawerSet(false);try{nav()}catch(e){}if(!silent&&last>=n-1){try{localStorage.removeItem(PXTA)}catch(e){}}}
  if(!silent){try{localStorage.setItem(PXTK,JSON.stringify({t:Date.now()}))}catch(e){}}}
 addEventListener('resize',()=>{if(PXT)pxTourShow(PXT.i)});
-function pxTourMaybe(n){n=n||0;try{if(!UID||localStorage.getItem(PXTK)||n>45)return;const g=$('#gate');
+function pxTourMaybe(n){n=n||0;try{if(UID&&pxNeeds())return setTimeout(()=>pxTourMaybe(n),1000);if(!UID||localStorage.getItem(PXTK)||n>45)return;const g=$('#gate');
  if($('#load')||(g&&g.style.display!='none')||RN||exOn()||!document.body.classList.contains('in'))return setTimeout(()=>pxTourMaybe(n+1),1000);
  if((sx('ans')||0)>=5||(RH&&RH.length)){localStorage.setItem(PXTK,JSON.stringify({r:'existing'}));return}
  pxTour(0)}catch(e){}}
@@ -3536,8 +3542,11 @@ setInterval(paint,1000);paint();
 <script>/* background music: same folder as the warning sounds */
 (()=>{
 const b=document.getElementById('bgm');if(!b)return;
-const a=new Audio('files/sounds/bgm.mp3');a.loop=true;a.volume=.35;a.preload='none';
-let on=true;try{on=localStorage.getItem('px_bgm')!=='0'}catch(e){}
+const a=new Audio('files/sounds/bgm.mp3');a.loop=true;a.volume=0;a.preload='auto';
+const MAX=.35;let fade;
+function fadeIn(){clearInterval(fade);a.volume=0;const t=Date.now();fade=setInterval(()=>{const k=Math.min(1,(Date.now()-t)/3000);a.volume=MAX*k;if(k===1)clearInterval(fade)},50)}
+a.addEventListener('play',fadeIn);
+let on=true; /* starts on at every visit */
 /* true while a diagnostic, exam, quiz, drill or battle is open; problem sets and trap retry keep the music */
 const busy=()=>{try{
  if(typeof SQRN!=='undefined'&&SQRN)return true;
@@ -3550,11 +3559,103 @@ function paint(q){const t=a.error?'unavailable':!on?'off':q?'paused':a.paused?'p
 function sync(){const q=busy();
  if(!on||q){if(!a.paused)a.pause()}else if(a.paused&&!a.error)a.play().then(()=>paint(busy())).catch(()=>paint(busy()));
  paint(q)}
-b.onclick=()=>{if(on&&a.paused&&!busy()){sync();return}on=!on;try{localStorage.setItem('px_bgm',on?'1':'0')}catch(e){}sync()};
+b.onclick=()=>{if(on&&a.paused&&!busy()){sync();return}on=!on;sync()};
 /* browsers only allow sound after the first tap or key press */
-['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(!b.contains(e.target))setTimeout(sync,0)},true));
+['click','keydown','touchend'].forEach(ev=>document.addEventListener(ev,e=>{if(!b.contains(e.target))setTimeout(sync,0)},true));
 a.addEventListener('error',()=>paint(busy()));
-setInterval(sync,500);paint(busy());
+setInterval(sync,500);sync();
+})();
+</script>
+<style>#pxt{pointer-events:auto!important;overscroll-behavior:contain}</style>
+<script>/* while the tour is open, the site behind it is locked */
+(()=>{
+let locked=[];
+const open=()=>document.getElementById('pxsetup')||document.getElementById('pxt');
+function lock(){const t=open();
+ if(!t){locked.forEach(e=>e.inert=false);locked=[];return}
+ for(const e of document.body.children)if(e!==t&&!e.inert&&!/^(SCRIPT|STYLE)$/.test(e.tagName)){e.inert=true;locked.push(e)}}
+new MutationObserver(lock).observe(document.body,{childList:true});lock();
+['wheel','touchmove'].forEach(ev=>addEventListener(ev,e=>{if(open()&&!e.target.closest('#pxt .pxcd,#pxsetup'))e.preventDefault()},{capture:true,passive:false}));
+addEventListener('keydown',e=>{if(open()&&(e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation()}},true);
+})();
+</script>
+<style>/* signed-out screens match the signed-in site */
+#land .ttl,body #land .lsec>h2,#land .lcta h2,#au h2,#au h3,#gate h3,.aug-brand b{font-family:var(--fd)!important;font-weight:700!important;letter-spacing:-.015em!important}
+#land .lh .ttl{font-size:clamp(40px,6vw,72px);line-height:1.08;text-wrap:balance}
+#land,#au,#gate{font-family:var(--fb);color:var(--tx)}
+#land .eyebrow{color:var(--pri)}
+#land .lh-body{background:none;color:var(--tx);padding:0}
+#land .lh-body .lead{color:var(--mu)}
+#land .lh .art{background:none!important;border:0}
+#land .c,#gate .c{border:1px solid var(--bd);border-radius:var(--rl);background:linear-gradient(160deg,color-mix(in srgb,var(--pri) 9%,var(--p)),var(--p) 62%)!important;transition:border-color .2s,translate .35s var(--pxu-spring),box-shadow .25s}
+@media(hover:hover){#land .c:hover{translate:0 -4px;border-color:var(--pri);box-shadow:0 16px 32px -18px color-mix(in srgb,var(--pri) 70%,transparent)}}
+#au .c{background:var(--p)!important;border:1px solid var(--bd)}
+#au .aug-l{background:var(--p2);color:var(--tx)}
+#au .aug-l h2,#au .aug-st b{color:var(--tx)}
+#au .aug-st li,#au .aug-n{color:var(--mu)}
+#au .aug-st li::before{background:var(--acc);color:var(--on);font-family:var(--fd)}
+#au input{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:var(--r);padding:11px 14px;font:inherit}
+body:not(.in) #bgm,body>#bgm{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:99;padding:8px 16px}
+body>#bgm[aria-pressed="false"]{background:var(--p)}
+@media(max-width:600px){body>#bgm i{display:inline}}
+@media(prefers-reduced-motion:reduce){#land .c{transition:none;translate:none!important}}
+</style>
+<script>/* same entrance motion and music button before sign-in */
+(()=>{
+const D=document,land=D.getElementById('land'),au=D.getElementById('au'),box=D.getElementById('aub'),b=D.getElementById('bgm'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+if(b){const home=b.parentNode,next=b.nextSibling;
+ const place=()=>{const inside=D.body.classList.contains('in');if(inside&&b.parentNode!==home)home.insertBefore(b,next);else if(!inside&&b.parentNode!==D.body)D.body.appendChild(b)};
+ new MutationObserver(place).observe(D.body,{attributes:true,attributeFilter:['class']});place()}
+const rise=(el,delay)=>el.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:260,delay,easing:'ease-out',fill:'backwards'});
+if(land&&'IntersectionObserver'in window){
+ const io=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{io.unobserve(e.target);if(!rm.matches)rise(e.target,Math.min(i,8)*38)}),{threshold:.08});
+ const watch=()=>land.querySelectorAll('.lh>*,.stat>div,.lsec>h2,.lsec>p,.c,.lcta').forEach(el=>{if(!el.dataset.rv){el.dataset.rv=1;io.observe(el)}});
+ new MutationObserver(watch).observe(land,{childList:true,subtree:true});watch()}
+if(au&&box)new MutationObserver(()=>{if(au.classList.contains('open')&&!rm.matches)rise(box,0)}).observe(box,{childList:true});
+})();
+</script>
+<style>#pxsetup{position:fixed;inset:0;z-index:390;background:var(--bg);overflow:auto;display:flex;padding:20px}
+#pxsetup .c{margin:auto;width:min(440px,100%);padding:24px;background:var(--p);border:1px solid var(--bd);border-radius:var(--rl);display:grid;gap:14px}
+#pxsetup label{display:grid;gap:4px;font-weight:600}#pxsetup small{font-weight:400;color:var(--mu)}
+#pxsetup input{width:100%;box-sizing:border-box;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:var(--r);padding:11px 14px;font:inherit}
+#pxsetup p{margin:0}#pxse{color:var(--wn);min-height:1.4em}</style>
+<script>/* profile setup is required before using the site */
+const pxNeeds=()=>{const n=String(me.nick||'').trim();return n.length<3||n==='Engr_Hopeful'||String(me.real||'').trim().length<3||String(me.school||'').trim().length<2};
+(()=>{
+let since=0;
+function ready(){
+ if(!UID||!document.body.classList.contains('in')||document.getElementById('load'))return false;
+ const g=document.getElementById('gate');if(g&&g.style.display!=='none')return false;
+ if(!CLOUD)return true;
+ if(!CP||!CP.approved)return false;
+ since=since||Date.now();return !!CSYN||Date.now()-since>8000} /* wait for the saved profile first */
+function show(){
+ const d=document.createElement('div');d.id='pxsetup';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','pxsh');
+ const f=(id,label,note,max,val,auto)=>'<label for="'+id+'">'+label+'<small>'+note+'</small><input id="'+id+'" maxlength="'+max+'" autocomplete="'+auto+'" value="'+esc(val||'')+'"></label>';
+ d.innerHTML='<div class="c"><h2 id="pxsh">Set up your profile</h2><p>All three are required before you continue.</p>'
+ +f('pxsn','Nickname','Shown on leaderboards. 3 to 16 letters, numbers, dots or underscores.',16,me.nick==='Engr_Hopeful'?'':me.nick,'nickname')
+ +f('pxsr','Real name','Private. Only you and the administrator see it.',60,me.real,'name')
+ +f('pxss','School','Shown on your profile.',60,me.school,'organization')
+ +'<p id="pxse" role="alert"></p><button type="button" class="btn v">Save and continue</button><button type="button" class="chip">Log out</button></div>';
+ document.body.appendChild(d);
+ const val=id=>d.querySelector('#'+id).value.replace(/[<>"'&]/g,'').trim(),err=t=>d.querySelector('#pxse').textContent=t;
+ const save=()=>{const n=val('pxsn').replace(/[^\w.]/g,''),r=val('pxsr'),sc=val('pxss');
+  if(n.length<3||n==='Engr_Hopeful')return err('Choose your own nickname with at least 3 characters.');
+  if(r.length<3)return err('Enter your real name.');
+  if(sc.length<2)return err('Enter your school.');
+  if(/@|\d{7,}|https?:|www\./i.test(r+' '+sc))return err('Please keep contact details and links out of your profile.');
+  me.nick=n.slice(0,16);me.real=r;me.school=sc;meSave();sv();try{cQueue()}catch(e){}d.remove();updMe();draw()};
+ d.querySelector('.btn').onclick=save;
+ d.querySelector('.chip').onclick=()=>{d.remove();logout()};
+ d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.tagName==='INPUT')save()});
+ d.querySelector('#pxsn').focus()}
+setInterval(()=>{try{
+ const d=document.getElementById('pxsetup');
+ if(!ready()){if(d)d.remove();return}
+ const a=document.activeElement,typing=a&&a.tagName==='INPUT'&&a.closest('#main');
+ if(!pxNeeds()){if(d&&!d.contains(document.activeElement))d.remove()}
+ else if(!d&&!typing&&!(RN&&!RN.done))show()
+}catch(e){}},500);
 })();
 </script>
 </body></html>
