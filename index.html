@@ -3808,4 +3808,36 @@ addEventListener('keydown',e=>{if(e.key=='Escape')padClose()});
 </script>
 <style>.pxq{text-align:center;justify-items:center}.pxq::before{left:0;right:0;text-align:center}
 .pxq blockquote{margin:0 auto 24px;padding:0;text-indent:0}.pxq figcaption{flex-direction:column;justify-content:center;justify-self:stretch}.pxq figcaption span{justify-content:center}</style>
+<script>
+/* Live review, hidden exit exam, past-board priority */
+{S.push(['live','Live review','▶',['Sessions']],['exit','Exit exam','✦',['Simulator']]);
+const M=MODES.brd[0];M[1]+=' live';
+let okExit=false,rows=[],list=[],loaded=false,asked=location.hash=='#exit'||sessionStorage.pxExit=='1';if(asked)sessionStorage.pxExit='1';
+const admin=()=>!!(CP&&CP.approved&&CP.role=='admin');
+async function load(){if(!SBC||!UID||!CP||!CP.approved)return false;
+const a=await SBC.from('exit_access').select('email'),l=await SBC.from('live_sessions').select('*').order('starts_at');
+if(admin()&&!M[1].split(' ').includes('exit')){M[1]+=' exit';draw()}
+if(a.error||l.error)return false;list=a.data;rows=l.data;
+const u=(await SBC.auth.getUser()).data.user,mail=((u&&u.email)||'').toLowerCase();
+okExit=admin()||list.some(x=>x.email==mail);if(okExit&&!M[1].split(' ').includes('exit'))M[1]+=' exit';return loaded=true}
+const wait=setInterval(async()=>{if(await load()){clearInterval(wait);if(asked){asked=false;sessionStorage.removeItem('pxExit');if(okExit)go('exit');else{M[1]+=' exit';go('exit')}}else draw()}},1500);
+window.pxAdd=async(table,row)=>{const r=await SBC.from(table).insert(row);if(r.error)return toast('Could not save: '+r.error.message);await load();draw()};
+window.pxDel=async(table,key,val)=>{if(!confirm('Remove this?'))return;const r=await SBC.from(table).delete().eq(key,val);if(r.error)return toast('Could not remove');await load();draw()};
+const v=id=>document.getElementById(id).value.trim();
+window.pxAddLive=()=>{const url=v('lvU'),t=v('lvT'),w=v('lvW');if(!t||!w||!/^https:\/\/([\w-]+\.)?zoom\.us\//.test(url))return toast('Add a title, a time and a zoom.us link');pxAdd('live_sessions',{title:t,starts_at:new Date(w).toISOString(),url})};
+window.pxAddMail=()=>{const e=v('exM').toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e))return toast('Enter a valid email');pxAdd('exit_access',{email:e})};
+const vid=u=>(String(u).match(/^https:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|live\/|embed\/))([\w-]{11})/)||[])[1];
+const recs=()=>{const r=[...rows.filter(x=>vid(x.url)),...((CJX&&CJX.recordings)||[]).filter(x=>x&&vid(x.url)).map(x=>({title:String(x.title||''),url:x.url,starts_at:x.date+'T12:00'}))].sort((a,b)=>new Date(b.starts_at)-new Date(a.starts_at));if(!CP||!CP.approved)return '';return `<div class="c"><h3>Recorded sessions</h3>${r.map(x=>`<p><b>${esc(x.title)}</b> · ${new Date(x.starts_at).toLocaleDateString()}</p><iframe title="${esc(x.title)}" src="https://www.youtube-nocookie.com/embed/${vid(x.url)}?rel=0" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>${admin()&&x.id?`<button class="chip" onclick="pxDel('live_sessions','id',${+x.id})">Remove</button>`:''}`).join('')||'<p>No recordings yet.</p>'}</div>${admin()?`<div class="c"><h3>Add a recording</h3><input id="rcT" aria-label="Recording title" placeholder="Title"><input id="rcW" type="date" aria-label="Session date"><input id="rcU" type="url" aria-label="YouTube link" placeholder="Unlisted YouTube link"><button class="btn" onclick="pxAddRec()">Add recording</button></div>`:''}`};
+window.pxAddRec=()=>{const t=v('rcT'),w=v('rcW'),u=v('rcU');if(!t||!w||!vid(u))return toast('Add a title, a date and a YouTube link');pxAdd('live_sessions',{title:t,starts_at:new Date(w+'T12:00').toISOString(),url:u})};
+const live=()=>recsAfter(`<div class="c"><h3>Live review sessions</h3><p>Join on Zoom to ask questions and solve along with the class.</p><h4>Session rules</h4><ul><li>Be polite and respectful. Rudeness is not allowed.</li><li>Keep your camera off and your mic muted. Turn them on only when needed.</li><li>Join with your real name.</li><li>Use a decent profile photo. Explicit photos are not allowed.</li><li>Anyone who breaks these rules will be moved to the waiting room.</li></ul>${rows.filter(r=>!vid(r.url)).map(r=>`<p><b>${esc(r.title)}</b><br>${new Date(r.starts_at).toLocaleString()}<br><a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">Join on Zoom</a> ${admin()?`<button class="chip" onclick="pxDel('live_sessions','id',${+r.id})">Remove</button>`:''}</p>`).join('')||`<p>${loaded?'No session is scheduled yet.':'Sessions appear once you are signed in with an approved account.'}</p>`}</div>${admin()?`<div class="c"><h3>Add a session</h3><input id="lvT" aria-label="Title" placeholder="Title"><input id="lvW" type="datetime-local" aria-label="Date and time"><input id="lvU" type="url" aria-label="Zoom link" placeholder="https://zoom.us/j/..."><button class="btn" onclick="pxAddLive()">Add session</button></div>`:''}`);
+const recsAfter=h=>h+recs();
+const MATH=[0,1,2,3,5];
+window.pxExitStart=()=>{const keep=QB[1],out=[];QB[1]=keep.filter(q=>!MATH.includes(q[3]));try{[18,17,15].forEach((n,i)=>out.push(...QL(i,n,undefined,'mock')))}finally{QB[1]=keep}
+if(out.length<50&&!confirm('Only '+out.length+' questions are available to this account. Start anyway?'))return;rst(out,'Exit exam');draw()};
+const exit=()=>!(okExit||admin())?`<div class="c"><h3>Access needed</h3><p>This exam is for Mapúa University students. Ask your reviewer to approve the email you signed in with, then reload this page.</p></div>`
+:(RN&&RN.title=='Exit exam'?(RN.done?rview():qview()):`<div class="c"><h3>Exit exam simulator</h3><p>50 items: 18 PSAD, 17 MSTHC and 15 HGE. No mathematics, calculus, probability and statistics or engineering economics.</p><button class="btn v" onclick="pxExitStart()">Start the exam</button></div>`)+(admin()?(loaded?'':'<div class="c"><p>Access list not loaded. Run exit-and-live-setup.sql in Supabase, then reload.</p></div>')+`<div class="c"><h3>Who has access</h3><input id="exM" type="email" aria-label="Student email" placeholder="student@gmail.com"><button class="btn" onclick="pxAddMail()">Give access</button>${list.map(x=>`<p>${esc(x.email)} <button class="chip" onclick="pxDel('exit_access','email',this.dataset.e)" data-e="${esc(x.email)}">Remove</button></p>`).join('')}</div>`:'');
+const base=extra;extra=k=>k.startsWith('live:')?live():k.startsWith('exit:')?exit():base(k);
+/* about 30% of each set comes from tagged past-board or hard items, when the bank has them */
+const pick=pickN;pickN=(l,n)=>{const hot=q=>Array.isArray(q)&&q[9]&&(q[9].src||q[9].yr||q[9].d=='hard'),h=l.filter(hot);if(!h.length||!(n<l.length))return pick(l,n);const a=pick(h,Math.min(h.length,Math.round(n*.3)));return shuf([...a,...pick(l.filter(q=>!a.includes(q)),n-a.length)])}}
+</script>
 </body></html>
