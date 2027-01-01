@@ -3867,4 +3867,33 @@ const NOTE={"bernardo": ["Often seen as the most demanding subject: rigorous and
 const view=()=>`<div class="c"><h3>The Board of Civil Engineering</h3><p>Notes under “What reviewees say” are unofficial impressions shared by reviewees.</p></div>${L.map(x=>`<div class="c"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="width:150px;height:154px;border-radius:14px;overflow:hidden;background:var(--bd);display:grid;place-items:center;font-size:28px"><img src="${PIC[x[0]]}" alt="${x[1]}" style="width:100%;height:100%;object-fit:cover"></div><div><h3 style="margin:0">${x[1]}</h3><p style="margin:4px 0">${x[2]} · ${x[3]}</p></div></div><p><b>Coverage to prepare:</b> ${x[4]}</p><h4>What reviewees say</h4><p>${NOTE[x[0]][0]}</p><p><b>How questions tend to be built</b></p>${ul(NOTE[x[0]][1])}<p><b>Known for</b></p>${ul(NOTE[x[0]][2])}</div>`).join('')}<div class="c"><p><b>How to prepare:</b> study the full coverage of all three subjects, not only the topics mentioned above.</p></div>`;
 const base=extra;extra=k=>k=='guide:Examiners'?view():base(k)}
 </script>
+<style>
+:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),textarea,select){box-sizing:border-box;max-width:100%;min-height:46px;padding:11px 14px;font:inherit;font-size:16px;color:var(--tx);background:var(--p);border:1.5px solid var(--bd);border-radius:12px;transition:border-color .15s,box-shadow .15s}
+:where(textarea){min-height:110px;width:100%;resize:vertical}
+:where(input,textarea,select):focus-visible{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 30%,transparent)}
+:where(.c label:not(:has(input,select,textarea))){display:block;margin:14px 0 6px;font-weight:600}
+:where(.c label+input:not([type=file],[type=checkbox],[type=radio]),.c label+select,.c label+textarea){display:block;width:100%;max-width:560px}
+:where(#main) .opt2{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:52px;margin:8px 0;padding:12px 16px;text-align:left;border:1.5px solid var(--bd);border-radius:14px;cursor:pointer;transition:border-color .15s,transform .1s}
+:where(#main) .opt2:hover{border-color:var(--pri)}:where(#main) .opt2:active{transform:scale(.99)}
+#main .opt2.on{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri);background:color-mix(in srgb,var(--pri) 14%,transparent)}
+</style>
+<script>
+/* Saving never repaints the page. */
+{let first=true;const typing=()=>{const a=document.activeElement;return !!(a&&a.matches('input,textarea,select')&&a.closest('#main'))};
+cApply=function(m,cn){const me2=m._me;const reset=FRHIT;FRHIT=0;ST=Object.assign(DEF(),m);delete ST._me;delete ST._v;if(me2)Object.assign(me,me2);
+try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}try{updChips()}catch(e){}
+if(reset)toast('Your administrator reset your progress. You are starting fresh.');
+if(first&&!typing()){first=false;try{nav()}catch(e){}draw()}first=false;return false};
+/* upload only when something really changed */
+const sig=()=>JSON.stringify(ST,(k,v)=>k=='ts'||k=='dev'?undefined:v);let sent='';const q=cQueue;cQueue=function(){const now=sig();if(now==sent)return;sent=now;q()};
+/* any other background redraw waits while you are typing */
+let acted=0,waiting=0;['pointerdown','keydown','change','popstate','hashchange'].forEach(v=>addEventListener(v,e=>{if(v!='keydown'||e.key=='Enter'||!typing())acted=Date.now()},true));
+const d=draw;draw=function(){if(typing()&&Date.now()-acted>1500){clearTimeout(waiting);waiting=setTimeout(draw,2000);return}d()}}
+/* one device at a time: the newest sign-in closes the others */
+{let joined=false;const dev=(()=>{try{return localStorage.pxdev||(localStorage.pxdev=Math.random().toString(36).slice(2))}catch(e){return Math.random().toString(36).slice(2)}})();
+try{if(sessionStorage.pxkicked){delete sessionStorage.pxkicked;setTimeout(()=>toast('You were signed out because your account was opened on another device.'),900)}}catch(e){}
+const t=setInterval(()=>{if(!CLOUD||!SBC||!UID||!CP||!CP.approved)return;clearInterval(t);
+const ch=SBC.channel('solo:'+UID);ch.on('broadcast',{event:'takeover'},async({payload})=>{if(!payload||payload.dev==dev)return;try{sessionStorage.pxkicked='1'}catch(e){}await SBC.auth.signOut({scope:'local'});setTimeout(()=>location.reload(),600)})
+.subscribe(st=>{if(st=='SUBSCRIBED'&&!joined){joined=true;ch.send({type:'broadcast',event:'takeover',payload:{dev}})}})},1000)}
+</script>
 </body></html>
